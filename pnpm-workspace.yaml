@@ -1,0 +1,6 @@
+# pnpm 11 reads build-script approvals here rather than from package.json.
+# sharp must build or Payload cannot resize images.
+allowBuilds:
+  esbuild: true
+  sharp: true
+  unrs-resolver: true
