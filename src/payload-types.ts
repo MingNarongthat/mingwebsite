@@ -247,6 +247,22 @@ export interface Project {
   summary?: string | null;
   coverImage?: (number | null) | Media;
   /**
+   * Compose the body from reorderable blocks — text, images, code, and more.
+   */
+  content?:
+    | (
+        | RichTextBlock
+        | ImageBlock
+        | ImageGalleryBlock
+        | CodeBlock
+        | QuoteBlock
+        | VideoEmbedBlock
+        | CalloutBlock
+        | DividerBlock
+        | ColumnsBlock
+      )[]
+    | null;
+  /**
    * Tags reused across Work, Research and Blog.
    */
   techStack?: (number | Tag)[] | null;
@@ -260,10 +276,151 @@ export interface Project {
       }[]
     | null;
   featured?: boolean | null;
-  status: 'draft' | 'published' | 'archived';
+  /**
+   * Hide from listings without deleting.
+   */
+  archived?: boolean | null;
   publishedAt?: string | null;
   updatedAt: string;
   createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "RichTextBlock".
+ */
+export interface RichTextBlock {
+  content: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'richText';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ImageBlock".
+ */
+export interface ImageBlock {
+  image: number | Media;
+  caption?: string | null;
+  size?: ('full' | 'wide' | 'inline') | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'image';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ImageGalleryBlock".
+ */
+export interface ImageGalleryBlock {
+  images: {
+    image: number | Media;
+    id?: string | null;
+  }[];
+  layout?: ('grid' | 'carousel' | 'masonry') | null;
+  caption?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'imageGallery';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CodeBlock".
+ */
+export interface CodeBlock {
+  language?: ('ts' | 'js' | 'tsx' | 'python' | 'bash' | 'json' | 'css' | 'html' | 'sql' | 'md' | 'text') | null;
+  code: string;
+  filename?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'code';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "QuoteBlock".
+ */
+export interface QuoteBlock {
+  quote: string;
+  attribution?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'quote';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "VideoEmbedBlock".
+ */
+export interface VideoEmbedBlock {
+  /**
+   * YouTube or Vimeo URL.
+   */
+  url: string;
+  caption?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'videoEmbed';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CalloutBlock".
+ */
+export interface CalloutBlock {
+  variant?: ('info' | 'warn' | 'tip') | null;
+  body: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'callout';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "DividerBlock".
+ */
+export interface DividerBlock {
+  style?: ('line' | 'dots' | 'space') | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'divider';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ColumnsBlock".
+ */
+export interface ColumnsBlock {
+  columns: {
+    content?:
+      (RichTextBlock | ImageBlock | CodeBlock | QuoteBlock | CalloutBlock | VideoEmbedBlock | DividerBlock)[] | null;
+    id?: string | null;
+  }[];
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'columns';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -286,6 +443,22 @@ export interface Research {
    * The paper as a PDF.
    */
   paperPdf?: (number | null) | Media;
+  /**
+   * Compose the body from reorderable blocks — text, images, code, and more.
+   */
+  content?:
+    | (
+        | RichTextBlock
+        | ImageBlock
+        | ImageGalleryBlock
+        | CodeBlock
+        | QuoteBlock
+        | VideoEmbedBlock
+        | CalloutBlock
+        | DividerBlock
+        | ColumnsBlock
+      )[]
+    | null;
   researchArea?: (number | Tag)[] | null;
   institution?: string | null;
   collaborators?:
@@ -302,10 +475,14 @@ export interface Research {
       }[]
     | null;
   featured?: boolean | null;
-  status: 'draft' | 'published' | 'archived';
+  /**
+   * Hide from listings without deleting.
+   */
+  archived?: boolean | null;
   publishedAt?: string | null;
   updatedAt: string;
   createdAt: string;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -387,6 +564,22 @@ export interface Post {
   slug?: string | null;
   excerpt?: string | null;
   coverImage?: (number | null) | Media;
+  /**
+   * Compose the body from reorderable blocks — text, images, code, and more.
+   */
+  content?:
+    | (
+        | RichTextBlock
+        | ImageBlock
+        | ImageGalleryBlock
+        | CodeBlock
+        | QuoteBlock
+        | VideoEmbedBlock
+        | CalloutBlock
+        | DividerBlock
+        | ColumnsBlock
+      )[]
+    | null;
   seo?: {
     metaTitle?: string | null;
     metaDescription?: string | null;
@@ -395,13 +588,17 @@ export interface Post {
   tags?: (number | Tag)[] | null;
   author?: (number | null) | User;
   /**
-   * Auto-computed from the post body once blocks exist (M3).
+   * Auto-computed from the body on save (minutes).
    */
   readingTime?: number | null;
-  status: 'draft' | 'published' | 'archived';
+  /**
+   * Hide from listings without deleting.
+   */
+  archived?: boolean | null;
   publishedAt?: string | null;
   updatedAt: string;
   createdAt: string;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -623,6 +820,19 @@ export interface ProjectsSelect<T extends boolean = true> {
   slug?: T;
   summary?: T;
   coverImage?: T;
+  content?:
+    | T
+    | {
+        richText?: T | RichTextBlockSelect<T>;
+        image?: T | ImageBlockSelect<T>;
+        imageGallery?: T | ImageGalleryBlockSelect<T>;
+        code?: T | CodeBlockSelect<T>;
+        quote?: T | QuoteBlockSelect<T>;
+        videoEmbed?: T | VideoEmbedBlockSelect<T>;
+        callout?: T | CalloutBlockSelect<T>;
+        divider?: T | DividerBlockSelect<T>;
+        columns?: T | ColumnsBlockSelect<T>;
+      };
   techStack?: T;
   role?: T;
   timeframe?: T;
@@ -634,10 +844,121 @@ export interface ProjectsSelect<T extends boolean = true> {
         id?: T;
       };
   featured?: T;
-  status?: T;
+  archived?: T;
   publishedAt?: T;
   updatedAt?: T;
   createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "RichTextBlock_select".
+ */
+export interface RichTextBlockSelect<T extends boolean = true> {
+  content?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ImageBlock_select".
+ */
+export interface ImageBlockSelect<T extends boolean = true> {
+  image?: T;
+  caption?: T;
+  size?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ImageGalleryBlock_select".
+ */
+export interface ImageGalleryBlockSelect<T extends boolean = true> {
+  images?:
+    | T
+    | {
+        image?: T;
+        id?: T;
+      };
+  layout?: T;
+  caption?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CodeBlock_select".
+ */
+export interface CodeBlockSelect<T extends boolean = true> {
+  language?: T;
+  code?: T;
+  filename?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "QuoteBlock_select".
+ */
+export interface QuoteBlockSelect<T extends boolean = true> {
+  quote?: T;
+  attribution?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "VideoEmbedBlock_select".
+ */
+export interface VideoEmbedBlockSelect<T extends boolean = true> {
+  url?: T;
+  caption?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CalloutBlock_select".
+ */
+export interface CalloutBlockSelect<T extends boolean = true> {
+  variant?: T;
+  body?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "DividerBlock_select".
+ */
+export interface DividerBlockSelect<T extends boolean = true> {
+  style?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ColumnsBlock_select".
+ */
+export interface ColumnsBlockSelect<T extends boolean = true> {
+  columns?:
+    | T
+    | {
+        content?:
+          | T
+          | {
+              richText?: T | RichTextBlockSelect<T>;
+              image?: T | ImageBlockSelect<T>;
+              code?: T | CodeBlockSelect<T>;
+              quote?: T | QuoteBlockSelect<T>;
+              callout?: T | CalloutBlockSelect<T>;
+              videoEmbed?: T | VideoEmbedBlockSelect<T>;
+              divider?: T | DividerBlockSelect<T>;
+            };
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -650,6 +971,19 @@ export interface ResearchSelect<T extends boolean = true> {
   abstract?: T;
   coverImage?: T;
   paperPdf?: T;
+  content?:
+    | T
+    | {
+        richText?: T | RichTextBlockSelect<T>;
+        image?: T | ImageBlockSelect<T>;
+        imageGallery?: T | ImageGalleryBlockSelect<T>;
+        code?: T | CodeBlockSelect<T>;
+        quote?: T | QuoteBlockSelect<T>;
+        videoEmbed?: T | VideoEmbedBlockSelect<T>;
+        callout?: T | CalloutBlockSelect<T>;
+        divider?: T | DividerBlockSelect<T>;
+        columns?: T | ColumnsBlockSelect<T>;
+      };
   researchArea?: T;
   institution?: T;
   collaborators?:
@@ -666,10 +1000,11 @@ export interface ResearchSelect<T extends boolean = true> {
         id?: T;
       };
   featured?: T;
-  status?: T;
+  archived?: T;
   publishedAt?: T;
   updatedAt?: T;
   createdAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -732,6 +1067,19 @@ export interface PostsSelect<T extends boolean = true> {
   slug?: T;
   excerpt?: T;
   coverImage?: T;
+  content?:
+    | T
+    | {
+        richText?: T | RichTextBlockSelect<T>;
+        image?: T | ImageBlockSelect<T>;
+        imageGallery?: T | ImageGalleryBlockSelect<T>;
+        code?: T | CodeBlockSelect<T>;
+        quote?: T | QuoteBlockSelect<T>;
+        videoEmbed?: T | VideoEmbedBlockSelect<T>;
+        callout?: T | CalloutBlockSelect<T>;
+        divider?: T | DividerBlockSelect<T>;
+        columns?: T | ColumnsBlockSelect<T>;
+      };
   seo?:
     | T
     | {
@@ -742,10 +1090,11 @@ export interface PostsSelect<T extends boolean = true> {
   tags?: T;
   author?: T;
   readingTime?: T;
-  status?: T;
+  archived?: T;
   publishedAt?: T;
   updatedAt?: T;
   createdAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

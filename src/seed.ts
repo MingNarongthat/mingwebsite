@@ -98,7 +98,7 @@ payload.logger.info('Seeding sample content…')
       timeframe: '2026',
       links: [{ label: 'Repository', url: 'https://github.com/example/personal-site' }],
       featured: true,
-      status: 'published',
+      _status: 'published',
       publishedAt: '2026-07-01T00:00:00.000Z',
     },
   })
@@ -111,7 +111,7 @@ payload.logger.info('Seeding sample content…')
       role: 'Lead engineer',
       timeframe: '2025',
       featured: false,
-      status: 'published',
+      _status: 'published',
       publishedAt: '2025-11-01T00:00:00.000Z',
     },
   })
@@ -126,7 +126,7 @@ payload.logger.info('Seeding sample content…')
       researchArea: [tags['Machine Learning'], tags['Research']],
       institution: 'Example University',
       collaborators: [{ name: 'A. Researcher' }, { name: 'B. Scholar' }],
-      status: 'published',
+      _status: 'published',
       publishedAt: '2025-06-01T00:00:00.000Z',
     },
   })
@@ -162,6 +162,9 @@ payload.logger.info('Seeding sample content…')
   })
 
   // — Posts —
+  // The flagship post carries a multi-section block body (§11): text, a code
+  // sample, a quote and a divider. Cover/inline images are added by hand in the
+  // admin since seeding uploads needs binary assets.
   await payload.create({
     collection: 'posts',
     data: {
@@ -169,7 +172,33 @@ payload.logger.info('Seeding sample content…')
       excerpt: 'Why I moved every piece of content behind a self-hosted CMS.',
       tags: [tags['Next.js'], tags['Design']],
       ...(authorId ? { author: authorId } : {}),
-      status: 'published',
+      content: [
+        {
+          blockType: 'richText',
+          content: richText(
+            'I wanted every word on this site to be editable without a deploy. A block-based editor makes that possible while keeping the layout consistent.',
+          ),
+        },
+        {
+          blockType: 'code',
+          language: 'ts',
+          filename: 'blocks.ts',
+          code: "export const blocks = ['richText', 'image', 'code', 'quote'] as const",
+        },
+        {
+          blockType: 'quote',
+          quote: 'Content is a product, not an afterthought.',
+          attribution: 'Every CMS ever',
+        },
+        { blockType: 'divider', style: 'line' },
+        {
+          blockType: 'richText',
+          content: richText(
+            'The next posts will mix several images per section — the whole reason for the block model.',
+          ),
+        },
+      ],
+      _status: 'published',
       publishedAt: '2026-07-10T00:00:00.000Z',
     },
   })
@@ -180,7 +209,7 @@ payload.logger.info('Seeding sample content…')
       excerpt: 'Working notes that will become a longer write-up.',
       tags: [tags['Machine Learning']],
       ...(authorId ? { author: authorId } : {}),
-      status: 'draft',
+      _status: 'draft',
     },
   })
 

@@ -13,14 +13,13 @@ export const adminOnly: Access = ({ req: { user } }) => user?.role === 'admin'
 export const adminOnlyField: FieldAccess = ({ req: { user } }) => user?.role === 'admin'
 
 /**
- * Public visitors see only `published` documents; signed-in users see every
- * status (draft/archived) so they can work in the admin. Used by every
- * collection that carries a `status` select.
- *
- * Drafts/versions replace this with Payload's `_status` in M3 (spec §10.3);
- * until then the plain `status` field is the single source of truth.
+ * Public visitors see only published documents; signed-in users see drafts too
+ * so they can work in the admin. Used by every collection with drafts/versions
+ * enabled, where `_status` is Payload's native draft/published flag (§10.3).
+ * `archived` is a separate concern the frontend filters out of listings, not an
+ * access matter — an archived page is still reachable by its URL.
  */
 export const authenticatedOrPublished: Access = ({ req: { user } }) => {
   if (user) return true
-  return { status: { equals: 'published' } }
+  return { _status: { equals: 'published' } }
 }

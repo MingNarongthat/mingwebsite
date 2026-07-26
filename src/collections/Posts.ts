@@ -1,20 +1,38 @@
 import type { CollectionConfig } from 'payload'
 
 import { authenticated, authenticatedOrPublished } from '@/access'
+import { contentField } from '@/fields/content'
+import { archivedField, publishedAtField } from '@/fields/publishing'
 import { slugField } from '@/fields/slug'
+import { livePreviewURL } from '@/lib/livePreview'
+import { computeReadingTime } from '@/lib/readingTime'
 
-/** The flagship blog collection (§5, §11). Block content lands in M3. */
+/** The flagship blog collection (§5, §6, §11). */
 export const Posts: CollectionConfig = {
   slug: 'posts',
   admin: {
     useAsTitle: 'title',
-    defaultColumns: ['title', 'status', 'publishedAt', 'author'],
+    defaultColumns: ['title', '_status', 'publishedAt', 'author'],
+    livePreview: { url: livePreviewURL('blog') },
+  },
+  versions: {
+    drafts: { autosave: { interval: 375 } },
+    maxPerDoc: 20,
   },
   access: {
     read: authenticatedOrPublished,
     create: authenticated,
     update: authenticated,
     delete: authenticated,
+  },
+  hooks: {
+    beforeChange: [
+      ({ data }) => {
+        // Keep the label in sync with the body on every save.
+        data.readingTime = computeReadingTime(data.content)
+        return data
+      },
+    ],
   },
   fields: [
     { name: 'title', type: 'text', required: true },
@@ -27,8 +45,7 @@ export const Posts: CollectionConfig = {
           fields: [
             { name: 'excerpt', type: 'textarea' },
             { name: 'coverImage', type: 'upload', relationTo: 'media' },
-            // `content` is the ordered block list (§6) — the whole point of the
-            // blog. It's added with the block system in M3.
+            contentField(),
           ],
         },
         {
@@ -71,21 +88,10 @@ export const Posts: CollectionConfig = {
       admin: {
         position: 'sidebar',
         readOnly: true,
-        description: 'Auto-computed from the post body once blocks exist (M3).',
+        description: 'Auto-computed from the body on save (minutes).',
       },
     },
-    {
-      name: 'status',
-      type: 'select',
-      required: true,
-      defaultValue: 'draft',
-      options: [
-        { label: 'Draft', value: 'draft' },
-        { label: 'Published', value: 'published' },
-        { label: 'Archived', value: 'archived' },
-      ],
-      admin: { position: 'sidebar' },
-    },
-    { name: 'publishedAt', type: 'date', admin: { position: 'sidebar' } },
+    archivedField,
+    publishedAtField,
   ],
 }

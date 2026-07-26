@@ -1,15 +1,23 @@
 import type { CollectionConfig } from 'payload'
 
 import { authenticated, authenticatedOrPublished } from '@/access'
+import { contentField } from '@/fields/content'
 import { linksField } from '@/fields/links'
+import { archivedField, publishedAtField } from '@/fields/publishing'
 import { slugField } from '@/fields/slug'
+import { livePreviewURL } from '@/lib/livePreview'
 
 /** Same publishing shape as Projects, plus academic fields (§5). */
 export const Research: CollectionConfig = {
   slug: 'research',
   admin: {
     useAsTitle: 'title',
-    defaultColumns: ['title', 'institution', 'status', 'publishedAt'],
+    defaultColumns: ['title', 'institution', '_status', 'publishedAt'],
+    livePreview: { url: livePreviewURL('research') },
+  },
+  versions: {
+    drafts: { autosave: { interval: 375 } },
+    maxPerDoc: 20,
   },
   access: {
     read: authenticatedOrPublished,
@@ -39,7 +47,7 @@ export const Research: CollectionConfig = {
               relationTo: 'media',
               admin: { description: 'The paper as a PDF.' },
             },
-            // Block-based `content` (§6) arrives in M3.
+            contentField(),
           ],
         },
         {
@@ -69,18 +77,7 @@ export const Research: CollectionConfig = {
       defaultValue: false,
       admin: { position: 'sidebar' },
     },
-    {
-      name: 'status',
-      type: 'select',
-      required: true,
-      defaultValue: 'draft',
-      options: [
-        { label: 'Draft', value: 'draft' },
-        { label: 'Published', value: 'published' },
-        { label: 'Archived', value: 'archived' },
-      ],
-      admin: { position: 'sidebar' },
-    },
-    { name: 'publishedAt', type: 'date', admin: { position: 'sidebar' } },
+    archivedField,
+    publishedAtField,
   ],
 }

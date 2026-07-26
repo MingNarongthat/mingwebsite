@@ -7,10 +7,11 @@ inside this same Next.js app at `/admin`.
 The build is specified in [`CLAUDE_Project.MD`](./CLAUDE_Project.MD); section
 references below (§) point there.
 
-**Current state: M2 (data model).** All collections and globals from §5 exist,
-Media generates the three image sizes, and `pnpm seed` loads sample content.
-The block-based post body, drafts/versions and the public pages are still
-ahead (M3–M4).
+**Current state: M3 (block system).** Posts/Projects/Research bodies are built
+from reorderable content blocks (rich text, image, gallery, code, quote, video,
+callout, divider, columns), rendered by `<BlockRenderer />`. Native
+drafts/versions and per-collection live preview are on. The public pages that
+render all this arrive in M4.
 
 ## Stack
 
@@ -80,13 +81,14 @@ src/
 │  └─ api/health    # Healthcheck used by the Docker healthcheck (§8)
 ├─ access/         # Shared collection/field access helpers
 ├─ collections/     # Payload collections (Users, Media, Projects, Research, …)
-├─ fields/          # Reusable field builders (auto-slug, link arrays)
+├─ fields/          # Reusable field builders (auto-slug, links, content blocks)
 ├─ globals/         # Single-document globals (Profile, SiteSettings)
-├─ blocks/          # Block configs + renderers (M3, §6)
-├─ components/      # Shared UI
+├─ blocks/          # Payload block configs (§6)
+├─ components/      # Shared UI, incl. blocks/ (the React block renderers)
+│  └─ BlockRenderer.tsx  # Maps block.blockType → renderer, with a fallback
 ├─ lib/cms/         # Data-access seam over Payload — pages import this, not Payload
-├─ lib/seo.ts       # Metadata helpers
-└─ styles/          # Tailwind entry + design tokens
+├─ lib/             # seo, readingTime, livePreview helpers
+└─ styles/          # Tailwind entry + design tokens + prose/code styles
 ```
 
 `lib/cms` exists so the CMS backend stays swappable (§2). Public pages must not
@@ -121,7 +123,7 @@ Milestones are defined in §10 of the spec.
 
 - [x] **M1** — Scaffold: Next + Payload + Postgres, `/admin`, auth, healthcheck
 - [x] **M2** — Data model: all collections, globals, media sizes, seed script
-- [ ] **M3** — Block system + `<BlockRenderer />`, drafts/versions, live preview
+- [x] **M3** — Block system + `<BlockRenderer />`, drafts/versions, live preview
 - [ ] **M4** — Public pages, SEO, sitemap, JSON-LD, contact form
 - [ ] **M5** — Dark mode, search/filter, lightbox, a11y, Lighthouse
 - [ ] **M6** — Docker deploy, CI/CD, migrations, prod media, reverse proxy docs

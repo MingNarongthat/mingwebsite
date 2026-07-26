@@ -1,14 +1,22 @@
 import type { CollectionConfig } from 'payload'
 
 import { authenticated, authenticatedOrPublished } from '@/access'
+import { contentField } from '@/fields/content'
 import { linksField } from '@/fields/links'
+import { archivedField, publishedAtField } from '@/fields/publishing'
 import { slugField } from '@/fields/slug'
+import { livePreviewURL } from '@/lib/livePreview'
 
 export const Projects: CollectionConfig = {
   slug: 'projects',
   admin: {
     useAsTitle: 'title',
-    defaultColumns: ['title', 'status', 'featured', 'publishedAt'],
+    defaultColumns: ['title', '_status', 'featured', 'publishedAt'],
+    livePreview: { url: livePreviewURL('work') },
+  },
+  versions: {
+    drafts: { autosave: { interval: 375 } },
+    maxPerDoc: 20,
   },
   access: {
     read: authenticatedOrPublished,
@@ -31,9 +39,7 @@ export const Projects: CollectionConfig = {
               type: 'upload',
               relationTo: 'media',
             },
-            // The block-based `content` field (§6) is added in M3, when the
-            // block configs and <BlockRenderer /> exist. Until then a project's
-            // body is just its summary.
+            contentField(),
           ],
         },
         {
@@ -65,22 +71,7 @@ export const Projects: CollectionConfig = {
       defaultValue: false,
       admin: { position: 'sidebar' },
     },
-    {
-      name: 'status',
-      type: 'select',
-      required: true,
-      defaultValue: 'draft',
-      options: [
-        { label: 'Draft', value: 'draft' },
-        { label: 'Published', value: 'published' },
-        { label: 'Archived', value: 'archived' },
-      ],
-      admin: { position: 'sidebar' },
-    },
-    {
-      name: 'publishedAt',
-      type: 'date',
-      admin: { position: 'sidebar' },
-    },
+    archivedField,
+    publishedAtField,
   ],
 }

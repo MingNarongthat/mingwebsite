@@ -42,3 +42,79 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* Prose typography for rich-text and callout blocks (§6). Hand-rolled with
+   tokens rather than a plugin so we don't add an unlisted dependency; the
+   design brief will refine the exact scale later. */
+.prose {
+  line-height: 1.75;
+  color: var(--color-fg);
+}
+.prose > * + * {
+  margin-top: 1em;
+}
+.prose h1,
+.prose h2,
+.prose h3,
+.prose h4 {
+  font-weight: 600;
+  line-height: 1.25;
+  margin-top: 1.6em;
+  text-wrap: balance;
+}
+.prose h1 {
+  font-size: 1.875rem;
+}
+.prose h2 {
+  font-size: 1.5rem;
+}
+.prose h3 {
+  font-size: 1.25rem;
+}
+.prose a {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.prose ul,
+.prose ol {
+  padding-left: 1.5rem;
+}
+.prose ul {
+  list-style: disc;
+}
+.prose ol {
+  list-style: decimal;
+}
+.prose li + li {
+  margin-top: 0.25em;
+}
+.prose blockquote {
+  border-left: 4px solid var(--color-accent);
+  padding-left: 1rem;
+  font-style: italic;
+  color: var(--color-muted);
+}
+.prose code {
+  font-size: 0.875em;
+  background-color: color-mix(in oklch, var(--color-muted) 18%, transparent);
+  padding: 0.15em 0.35em;
+  border-radius: 0.25rem;
+}
+
+/* Shiki emits both light and dark colors as CSS variables; this swaps them by
+   theme so a code block matches the page (§6, §7 dark mode). */
+.shiki-block pre.shiki {
+  margin: 0;
+  padding: 1rem;
+  background-color: var(--shiki-light-bg);
+}
+.shiki-block pre.shiki span {
+  color: var(--shiki-light);
+}
+.dark .shiki-block pre.shiki {
+  background-color: var(--shiki-dark-bg);
+}
+.dark .shiki-block pre.shiki span {
+  color: var(--shiki-dark);
+}
