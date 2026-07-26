@@ -219,6 +219,7 @@ payload.logger.info('Seeding sample content…')
     data: {
       fullName: 'Ming Narongthat',
       headline: 'Engineer · Researcher · Writer',
+      availability: 'Open to research collaborations',
       bio: richText(
         'I build software and study machine learning. This site is my portfolio and blog.',
       ),

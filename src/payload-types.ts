@@ -1157,6 +1157,10 @@ export interface Profile {
   id: number;
   fullName: string;
   headline?: string | null;
+  /**
+   * Optional status pill on the home hero, e.g. "Open to research collaborations".
+   */
+  availability?: string | null;
   bio?: {
     root: {
       type: string;
@@ -1250,6 +1254,7 @@ export interface SiteSetting {
 export interface ProfileSelect<T extends boolean = true> {
   fullName?: T;
   headline?: T;
+  availability?: T;
   bio?: T;
   location?: T;
   email?: T;

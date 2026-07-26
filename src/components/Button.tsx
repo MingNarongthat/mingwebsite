@@ -6,11 +6,12 @@ import { cn } from '@/lib/utils'
 type Variant = 'primary' | 'secondary' | 'ghost'
 
 const base =
-  'inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition-colors min-h-[44px]'
+  'inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium min-h-[44px] transition-all duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] active:translate-y-px'
 
 const variants: Record<Variant, string> = {
-  primary: 'bg-accent text-white hover:bg-accent-hover',
-  secondary: 'border border-border bg-surface text-fg hover:bg-surface-2',
+  primary:
+    'bg-accent text-white shadow-sm hover:bg-accent-hover hover:shadow-md hover:-translate-y-0.5',
+  secondary: 'border border-border bg-surface text-fg hover:bg-surface-2 hover:border-accent',
   ghost: 'text-fg hover:bg-surface',
 }
 

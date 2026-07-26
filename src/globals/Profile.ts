@@ -23,6 +23,14 @@ export const Profile: GlobalConfig = {
           fields: [
             { name: 'fullName', type: 'text', required: true },
             { name: 'headline', type: 'text' },
+            {
+              name: 'availability',
+              type: 'text',
+              admin: {
+                description:
+                  'Optional status pill on the home hero, e.g. "Open to research collaborations".',
+              },
+            },
             { name: 'bio', type: 'richText' },
             {
               type: 'row',

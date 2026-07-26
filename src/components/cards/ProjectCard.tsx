@@ -8,23 +8,25 @@ export function ProjectCard({ project }: { project: Project }) {
   return (
     <Link
       href={`/work/${project.slug}`}
-      className="group flex flex-col overflow-hidden rounded-lg border border-border bg-surface transition-colors hover:border-accent"
+      className="group flex flex-col overflow-hidden rounded-lg border border-border bg-surface transition-all duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] hover:-translate-y-1 hover:border-accent hover:shadow-lg"
     >
       {project.coverImage && (
         <div className="aspect-video overflow-hidden bg-surface-2">
           <MediaImage
             media={project.coverImage}
             sizes="(min-width: 1024px) 33vw, 100vw"
-            className="h-full w-full object-cover"
+            className="h-full w-full object-cover transition-transform duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:scale-[1.04]"
           />
         </div>
       )}
       <div className="flex flex-1 flex-col gap-3 p-5">
-        <h3 className="text-lg font-semibold text-fg">{project.title}</h3>
+        <h3 className="text-lg font-semibold text-fg transition-colors group-hover:text-accent">
+          {project.title}
+        </h3>
         {project.summary && <p className="line-clamp-2 text-sm text-muted">{project.summary}</p>}
         <div className="mt-auto flex items-center justify-between gap-2 pt-2">
           <TagChips tags={project.techStack} />
-          <span className="text-sm font-medium text-accent opacity-0 transition-opacity group-hover:opacity-100">
+          <span className="translate-x-[-4px] text-sm font-medium text-accent opacity-0 transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100">
             View →
           </span>
         </div>

@@ -3,10 +3,11 @@ import Link from 'next/link'
 
 import { MediaImage } from '@/components/blocks/MediaImage'
 import { Button } from '@/components/Button'
-import { ProjectCard } from '@/components/cards/ProjectCard'
 import { PostCard } from '@/components/cards/PostCard'
+import { ProjectCard } from '@/components/cards/ProjectCard'
 import { Container } from '@/components/Container'
 import { JsonLd } from '@/components/JsonLd'
+import { Reveal } from '@/components/Reveal'
 import { SectionEyebrow } from '@/components/SectionEyebrow'
 import { StatTile } from '@/components/StatTile'
 import { getProfile, listPosts, listProjects } from '@/lib/cms'
@@ -33,44 +34,70 @@ export default async function HomePage() {
       <JsonLd data={personJsonLd(profile)} />
 
       {/* Hero */}
-      <section className="border-b border-border">
-        <Container className="grid gap-10 py-16 md:grid-cols-[1.4fr_1fr] md:items-center md:py-24">
+      <section className="relative overflow-hidden border-b border-border">
+        <div className="hero-mesh pointer-events-none absolute inset-0" aria-hidden="true" />
+        <div className="dot-grid pointer-events-none absolute inset-0" aria-hidden="true" />
+        <Container className="relative grid gap-10 py-20 md:grid-cols-[1.4fr_1fr] md:items-center md:py-28">
           <div className="flex flex-col gap-6">
-            {profile.headline && <SectionEyebrow>{profile.headline}</SectionEyebrow>}
-            <h1 className="text-5xl font-bold tracking-tight text-balance md:text-6xl">
-              {profile.fullName}
-            </h1>
+            {profile.availability && (
+              <Reveal>
+                <span className="badge-pill">
+                  <span className="badge-dot" aria-hidden="true" />
+                  {profile.availability}
+                </span>
+              </Reveal>
+            )}
+            {profile.headline && (
+              <Reveal delay={60}>
+                <SectionEyebrow>{profile.headline}</SectionEyebrow>
+              </Reveal>
+            )}
+            <Reveal delay={120}>
+              <h1 className="text-[clamp(2.75rem,7vw,4.5rem)] leading-[1.05] font-bold tracking-tight text-balance">
+                {profile.fullName}
+              </h1>
+            </Reveal>
             {profile.bio && (
-              <div className="prose text-lg">
-                <RichText data={profile.bio} />
-              </div>
+              <Reveal delay={180}>
+                <div className="prose text-lg text-muted">
+                  <RichText data={profile.bio} />
+                </div>
+              </Reveal>
             )}
             {ctas.length > 0 && (
-              <div className="flex flex-wrap gap-3">
-                {ctas.map((cta, i) => (
-                  <Button
-                    key={cta.id ?? i}
-                    href={cta.url}
-                    variant={i === 0 ? 'primary' : 'secondary'}
-                  >
-                    {cta.label}
-                  </Button>
-                ))}
-              </div>
+              <Reveal delay={240}>
+                <div className="flex flex-wrap gap-3">
+                  {ctas.map((cta, i) => (
+                    <Button
+                      key={cta.id ?? i}
+                      href={cta.url}
+                      variant={i === 0 ? 'primary' : 'secondary'}
+                    >
+                      {cta.label}
+                    </Button>
+                  ))}
+                </div>
+              </Reveal>
             )}
           </div>
 
           {profile.avatar && (
-            <div className="mx-auto w-full max-w-xs">
-              <div className="rounded-full bg-gradient-to-br from-accent to-accent-soft p-1.5">
-                <MediaImage
-                  media={profile.avatar}
-                  sizes="320px"
-                  priority
-                  className="aspect-square w-full rounded-full object-cover"
+            <Reveal delay={200} className="mx-auto w-full max-w-xs">
+              <div className="relative">
+                <div
+                  className="absolute -inset-3 rounded-full bg-gradient-to-tr from-accent/40 via-accent/10 to-transparent blur-2xl"
+                  aria-hidden="true"
                 />
+                <div className="relative rounded-full bg-gradient-to-br from-accent to-accent-soft p-1.5 shadow-lg">
+                  <MediaImage
+                    media={profile.avatar}
+                    sizes="320px"
+                    priority
+                    className="aspect-square w-full rounded-full object-cover"
+                  />
+                </div>
               </div>
-            </div>
+            </Reveal>
           )}
         </Container>
       </section>
@@ -81,7 +108,9 @@ export default async function HomePage() {
           <Container className="py-10">
             <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
               {stats.map((stat, i) => (
-                <StatTile key={stat.id ?? i} label={stat.label} value={stat.value} />
+                <Reveal key={stat.id ?? i} delay={i * 70}>
+                  <StatTile label={stat.label} value={stat.value} />
+                </Reveal>
               ))}
             </div>
           </Container>
@@ -91,19 +120,21 @@ export default async function HomePage() {
       {/* Featured projects */}
       {featured.length > 0 && (
         <section>
-          <Container className="py-16">
-            <div className="mb-8 flex items-end justify-between gap-4">
+          <Container className="py-16 md:py-20">
+            <Reveal className="mb-8 flex items-end justify-between gap-4">
               <div className="flex flex-col gap-2">
                 <SectionEyebrow>Selected work</SectionEyebrow>
                 <h2 className="text-3xl font-semibold">Featured projects</h2>
               </div>
-              <Link href="/work" className="text-sm font-medium text-accent hover:underline">
+              <Link href="/work" className="link-underline text-sm font-medium text-accent">
                 All work →
               </Link>
-            </div>
+            </Reveal>
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {featured.map((project) => (
-                <ProjectCard key={project.id} project={project} />
+              {featured.map((project, i) => (
+                <Reveal key={project.id} delay={i * 80}>
+                  <ProjectCard project={project} />
+                </Reveal>
               ))}
             </div>
           </Container>
@@ -113,19 +144,21 @@ export default async function HomePage() {
       {/* Selected writing */}
       {posts.length > 0 && (
         <section className="border-t border-border">
-          <Container className="py-16">
-            <div className="mb-8 flex items-end justify-between gap-4">
+          <Container className="py-16 md:py-20">
+            <Reveal className="mb-8 flex items-end justify-between gap-4">
               <div className="flex flex-col gap-2">
                 <SectionEyebrow>From the blog</SectionEyebrow>
                 <h2 className="text-3xl font-semibold">Selected writing</h2>
               </div>
-              <Link href="/blog" className="text-sm font-medium text-accent hover:underline">
+              <Link href="/blog" className="link-underline text-sm font-medium text-accent">
                 All posts →
               </Link>
-            </div>
+            </Reveal>
             <div className="grid gap-6 md:grid-cols-3">
-              {posts.map((post) => (
-                <PostCard key={post.id} post={post} />
+              {posts.map((post, i) => (
+                <Reveal key={post.id} delay={i * 80}>
+                  <PostCard post={post} />
+                </Reveal>
               ))}
             </div>
           </Container>
@@ -133,13 +166,21 @@ export default async function HomePage() {
       )}
 
       {/* CTA band */}
-      <section className="border-t border-border bg-surface">
-        <Container className="flex flex-col items-center gap-4 py-16 text-center">
-          <h2 className="text-3xl font-semibold">Let&rsquo;s build something.</h2>
-          <p className="max-w-prose text-muted">
-            Open to research collaborations and interesting engineering problems.
-          </p>
-          <Button href="/contact">Get in touch</Button>
+      <section className="relative overflow-hidden border-t border-border bg-surface">
+        <div
+          className="hero-mesh pointer-events-none absolute inset-0 opacity-60"
+          aria-hidden="true"
+        />
+        <Container className="relative flex flex-col items-center gap-4 py-20 text-center">
+          <Reveal className="flex flex-col items-center gap-4">
+            <h2 className="text-3xl font-semibold text-balance md:text-4xl">
+              Let&rsquo;s build something.
+            </h2>
+            <p className="max-w-prose text-muted">
+              Open to research collaborations and interesting engineering problems.
+            </p>
+            <Button href="/contact">Get in touch</Button>
+          </Reveal>
         </Container>
       </section>
     </>
