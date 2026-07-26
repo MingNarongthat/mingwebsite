@@ -24,7 +24,11 @@ export function Reveal({
 
   useEffect(() => {
     const el = ref.current
-    if (!el) return
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      // No observer support — show immediately rather than hide forever.
+      setVisible(true)
+      return
+    }
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -35,7 +39,13 @@ export function Reveal({
       { rootMargin: '0px 0px -10% 0px', threshold: 0.1 },
     )
     observer.observe(el)
-    return () => observer.disconnect()
+    // Safety net: reveal after a beat even if the observer never fires, so
+    // content can never get stuck invisible.
+    const fallback = setTimeout(() => setVisible(true), 1200)
+    return () => {
+      observer.disconnect()
+      clearTimeout(fallback)
+    }
   }, [])
 
   return (
