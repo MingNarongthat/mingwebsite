@@ -1,11 +1,13 @@
 import Link from 'next/link'
 
 import { MediaImage } from '@/components/blocks/MediaImage'
+import { CoverFallback } from '@/components/CoverFallback'
 import { TagChips } from '@/components/Chip'
 import { formatDate } from '@/lib/format'
 import type { Post } from '@/payload-types'
 
 export function PostCard({ post, featured = false }: { post: Post; featured?: boolean }) {
+  const hasCover = typeof post.coverImage === 'object' && post.coverImage
   return (
     <Link
       href={`/blog/${post.slug}`}
@@ -13,15 +15,22 @@ export function PostCard({ post, featured = false }: { post: Post; featured?: bo
         featured ? 'flex-col md:flex-row' : 'flex-col'
       }`}
     >
-      {post.coverImage && (
-        <div className={`overflow-hidden bg-surface-2 ${featured ? 'md:w-1/2' : 'aspect-video'}`}>
+      <div
+        className={`overflow-hidden bg-surface-2 ${featured ? 'md:w-1/2' : 'aspect-video'} ${!hasCover && featured ? 'min-h-52' : ''}`}
+      >
+        {hasCover ? (
           <MediaImage
             media={post.coverImage}
             sizes={featured ? '(min-width: 768px) 50vw, 100vw' : '(min-width: 1024px) 33vw, 100vw'}
             className="h-full w-full object-cover transition-transform duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:scale-[1.04]"
           />
-        </div>
-      )}
+        ) : (
+          <CoverFallback
+            label={post.title}
+            className="h-full min-h-40 w-full transition-transform duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:scale-[1.04]"
+          />
+        )}
+      </div>
       <div className="flex flex-1 flex-col gap-3 p-5">
         <TagChips tags={post.tags} />
         <h3

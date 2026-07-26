@@ -6,6 +6,7 @@ import { Button } from '@/components/Button'
 import { PostCard } from '@/components/cards/PostCard'
 import { ProjectCard } from '@/components/cards/ProjectCard'
 import { Container } from '@/components/Container'
+import { CoverFallback } from '@/components/CoverFallback'
 import { JsonLd } from '@/components/JsonLd'
 import { Reveal } from '@/components/Reveal'
 import { SectionEyebrow } from '@/components/SectionEyebrow'
@@ -53,7 +54,7 @@ export default async function HomePage() {
               </Reveal>
             )}
             <Reveal delay={120}>
-              <h1 className="text-[clamp(2.75rem,7vw,4.5rem)] leading-[1.05] font-bold tracking-tight text-balance">
+              <h1 className="text-gradient text-[clamp(3rem,8vw,5.25rem)] leading-[1.02] font-bold tracking-tight text-balance">
                 {profile.fullName}
               </h1>
             </Reveal>
@@ -81,13 +82,13 @@ export default async function HomePage() {
             )}
           </div>
 
-          {profile.avatar && (
-            <Reveal delay={200} className="mx-auto w-full max-w-xs">
-              <div className="relative">
-                <div
-                  className="absolute -inset-3 rounded-full bg-gradient-to-tr from-accent/40 via-accent/10 to-transparent blur-2xl"
-                  aria-hidden="true"
-                />
+          <Reveal delay={200} className="mx-auto w-full max-w-xs">
+            <div className="relative">
+              <div
+                className="absolute -inset-4 rounded-full bg-gradient-to-tr from-accent/50 via-accent/15 to-transparent blur-3xl"
+                aria-hidden="true"
+              />
+              {profile.avatar ? (
                 <div className="relative rounded-full bg-gradient-to-br from-accent to-accent-soft p-1.5 shadow-lg">
                   <MediaImage
                     media={profile.avatar}
@@ -96,9 +97,18 @@ export default async function HomePage() {
                     className="aspect-square w-full rounded-full object-cover"
                   />
                 </div>
-              </div>
-            </Reveal>
-          )}
+              ) : (
+                // No avatar uploaded yet: a decorative gradient orb with a
+                // monogram keeps the hero balanced instead of leaving a gap.
+                <div className="relative aspect-square w-full rounded-full bg-gradient-to-br from-accent to-accent-soft p-1.5 shadow-lg">
+                  <CoverFallback
+                    label={profile.fullName ?? ''}
+                    className="h-full w-full rounded-full"
+                  />
+                </div>
+              )}
+            </div>
+          </Reveal>
         </Container>
       </section>
 
