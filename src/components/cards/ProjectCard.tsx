@@ -10,7 +10,7 @@ export function ProjectCard({ project }: { project: Project }) {
   return (
     <Link
       href={`/work/${project.slug}`}
-      className="group flex flex-col overflow-hidden rounded-lg border border-border bg-surface transition-all duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] hover:-translate-y-1 hover:border-accent hover:shadow-lg"
+      className="group flex h-full flex-col overflow-hidden rounded-lg border border-border bg-surface transition-all duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] hover:-translate-y-1 hover:border-accent hover:shadow-lg"
     >
       <div className="aspect-video overflow-hidden bg-surface-2">
         {hasCover ? (

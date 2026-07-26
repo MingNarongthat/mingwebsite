@@ -4,6 +4,7 @@ import { ResearchCard } from '@/components/cards/ResearchCard'
 import { Container } from '@/components/Container'
 import { EmptyState } from '@/components/EmptyState'
 import { PageHeader } from '@/components/PageHeader'
+import { Reveal } from '@/components/Reveal'
 import { listResearch } from '@/lib/cms'
 import { buildMetadata } from '@/lib/seo'
 
@@ -25,13 +26,15 @@ export default async function ResearchPage() {
         title="Research"
         intro="Papers, projects and academic collaborations."
       />
-      <Container className="pb-16">
+      <Container className="pt-12 pb-20 md:pt-16">
         {items.length === 0 ? (
           <EmptyState message="No research published yet." />
         ) : (
           <div className="grid gap-6 md:grid-cols-2">
-            {items.map((item) => (
-              <ResearchCard key={item.id} item={item} />
+            {items.map((item, i) => (
+              <Reveal key={item.id} delay={i * 70} className="h-full">
+                <ResearchCard item={item} />
+              </Reveal>
             ))}
           </div>
         )}

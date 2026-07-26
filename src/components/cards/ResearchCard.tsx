@@ -6,7 +6,7 @@ import type { Media, Research } from '@/payload-types'
 export function ResearchCard({ item }: { item: Research }) {
   const pdf = typeof item.paperPdf === 'object' ? (item.paperPdf as Media) : null
   return (
-    <article className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-5 transition-all duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] hover:-translate-y-1 hover:border-accent hover:shadow-lg">
+    <article className="flex h-full flex-col gap-3 rounded-lg border border-border bg-surface p-5 transition-all duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] hover:-translate-y-1 hover:border-accent hover:shadow-lg">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h3 className="text-lg font-semibold text-fg">
           <Link href={`/research/${item.slug}`} className="hover:text-accent">

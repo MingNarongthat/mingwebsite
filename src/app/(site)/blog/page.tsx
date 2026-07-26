@@ -5,6 +5,7 @@ import { PostCard } from '@/components/cards/PostCard'
 import { Container } from '@/components/Container'
 import { EmptyState } from '@/components/EmptyState'
 import { PageHeader } from '@/components/PageHeader'
+import { Reveal } from '@/components/Reveal'
 import { listPosts, listTags } from '@/lib/cms'
 import { buildMetadata } from '@/lib/seo'
 
@@ -37,7 +38,7 @@ export default async function BlogPage({
         intro="Notes on engineering, research and building."
       />
 
-      <Container className="pb-16">
+      <Container className="pt-12 pb-20 md:pt-16">
         {/* Tag filter */}
         {tags.length > 0 && (
           <nav aria-label="Filter by tag" className="mb-8 flex flex-wrap gap-2">
@@ -62,11 +63,17 @@ export default async function BlogPage({
           />
         ) : (
           <div className="flex flex-col gap-6">
-            {featured && <PostCard post={featured} featured />}
+            {featured && (
+              <Reveal>
+                <PostCard post={featured} featured />
+              </Reveal>
+            )}
             {rest.length > 0 && (
               <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {rest.map((post) => (
-                  <PostCard key={post.id} post={post} />
+                {rest.map((post, i) => (
+                  <Reveal key={post.id} delay={i * 70} className="h-full">
+                    <PostCard post={post} />
+                  </Reveal>
                 ))}
               </div>
             )}

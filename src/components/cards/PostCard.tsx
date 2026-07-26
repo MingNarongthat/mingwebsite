@@ -11,7 +11,7 @@ export function PostCard({ post, featured = false }: { post: Post; featured?: bo
   return (
     <Link
       href={`/blog/${post.slug}`}
-      className={`group flex overflow-hidden rounded-lg border border-border bg-surface transition-all duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] hover:-translate-y-1 hover:border-accent hover:shadow-lg ${
+      className={`group flex h-full overflow-hidden rounded-lg border border-border bg-surface transition-all duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] hover:-translate-y-1 hover:border-accent hover:shadow-lg ${
         featured ? 'flex-col md:flex-row' : 'flex-col'
       }`}
     >
