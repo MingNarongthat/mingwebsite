@@ -7,21 +7,22 @@ inside this same Next.js app at `/admin`.
 The build is specified in [`CLAUDE_Project.MD`](./CLAUDE_Project.MD); section
 references below (§) point there.
 
-**Current state: M1 (scaffold).** Next.js + Payload + Postgres are wired
-together, `/admin` works, and the public routes exist as placeholders. Real
-content models arrive in M2 and the public pages in M4.
+**Current state: M2 (data model).** All collections and globals from §5 exist,
+Media generates the three image sizes, and `pnpm seed` loads sample content.
+The block-based post body, drafts/versions and the public pages are still
+ahead (M3–M4).
 
 ## Stack
 
-| Layer    | Choice                                          |
-| -------- | ----------------------------------------------- |
-| Framework| Next.js 16 (App Router, RSC) — see note below   |
-| Language | TypeScript (`strict`)                           |
-| CMS      | Payload 3.86 at `/admin`                        |
-| Database | PostgreSQL 16 via `@payloadcms/db-postgres`     |
-| Styling  | Tailwind CSS 4                                  |
-| Tests    | Vitest (unit/int) + Playwright (e2e)            |
-| Deploy   | Docker + docker-compose, GitHub Actions CI      |
+| Layer     | Choice                                        |
+| --------- | --------------------------------------------- |
+| Framework | Next.js 16 (App Router, RSC) — see note below |
+| Language  | TypeScript (`strict`)                         |
+| CMS       | Payload 3.86 at `/admin`                      |
+| Database  | PostgreSQL 16 via `@payloadcms/db-postgres`   |
+| Styling   | Tailwind CSS 4                                |
+| Tests     | Vitest (unit/int) + Playwright (e2e)          |
+| Deploy    | Docker + docker-compose, GitHub Actions CI    |
 
 > **Deviation from the spec:** §2 fixes Next.js 15, but Payload 3.86 scaffolds
 > and pins Next.js 16. They are not mix-and-match — Payload's Next integration
@@ -54,16 +55,17 @@ The app container reads `.env` but overrides `DATABASE_URI` to reach Postgres at
 
 ## Commands
 
-| Command            | Purpose                                       |
-| ------------------ | --------------------------------------------- |
-| `pnpm dev`         | Dev server                                    |
-| `pnpm build`       | Production build (standalone output)          |
-| `pnpm typecheck`   | `tsc --noEmit`                                |
-| `pnpm lint`        | ESLint                                        |
-| `pnpm format`      | Prettier write                                |
-| `pnpm test:int`    | Vitest integration tests (needs Postgres up)  |
-| `pnpm test:e2e`    | Playwright e2e — run `pnpm exec playwright install chromium` first |
-| `pnpm generate:types` | Regenerate `src/payload-types.ts` after editing collections |
+| Command               | Purpose                                                            |
+| --------------------- | ------------------------------------------------------------------ |
+| `pnpm dev`            | Dev server                                                         |
+| `pnpm build`          | Production build (standalone output)                               |
+| `pnpm typecheck`      | `tsc --noEmit`                                                     |
+| `pnpm lint`           | ESLint                                                             |
+| `pnpm format`         | Prettier write                                                     |
+| `pnpm test:int`       | Vitest integration tests (needs Postgres up)                       |
+| `pnpm test:e2e`       | Playwright e2e — run `pnpm exec playwright install chromium` first |
+| `pnpm seed`           | Load sample content (clears the collections it owns first)         |
+| `pnpm generate:types` | Regenerate `src/payload-types.ts` after editing collections        |
 
 Run `pnpm generate:types` whenever you change a collection — the generated types
 are committed and CI typechecks against them.
@@ -76,7 +78,10 @@ src/
 │  ├─ (site)/       # Public routes: home, work, research, credentials, blog, contact
 │  ├─ (payload)/    # CMS admin UI + Payload's REST/GraphQL routes
 │  └─ api/health    # Healthcheck used by the Docker healthcheck (§8)
-├─ collections/     # Payload collections (Users, Media; rest in M2)
+├─ access/         # Shared collection/field access helpers
+├─ collections/     # Payload collections (Users, Media, Projects, Research, …)
+├─ fields/          # Reusable field builders (auto-slug, link arrays)
+├─ globals/         # Single-document globals (Profile, SiteSettings)
 ├─ blocks/          # Block configs + renderers (M3, §6)
 ├─ components/      # Shared UI
 ├─ lib/cms/         # Data-access seam over Payload — pages import this, not Payload
@@ -91,13 +96,13 @@ import `getPayload` directly.
 
 See [`.env.example`](./.env.example). `.env` is gitignored; never commit secrets.
 
-| Variable                 | Purpose                                  |
-| ------------------------ | ---------------------------------------- |
-| `DATABASE_URI`           | Postgres connection string               |
-| `PAYLOAD_SECRET`         | Signs auth tokens — 32+ chars, keep safe |
-| `NEXT_PUBLIC_SERVER_URL` | Canonical site URL (SEO, admin, CORS)    |
-| `REVALIDATION_SECRET`    | Guards the ISR webhook (M4)              |
-| `SMTP_*`, `CONTACT_TO_EMAIL` | Optional contact-form email relay    |
+| Variable                     | Purpose                                  |
+| ---------------------------- | ---------------------------------------- |
+| `DATABASE_URI`               | Postgres connection string               |
+| `PAYLOAD_SECRET`             | Signs auth tokens — 32+ chars, keep safe |
+| `NEXT_PUBLIC_SERVER_URL`     | Canonical site URL (SEO, admin, CORS)    |
+| `REVALIDATION_SECRET`        | Guards the ISR webhook (M4)              |
+| `SMTP_*`, `CONTACT_TO_EMAIL` | Optional contact-form email relay        |
 
 ## CI
 
@@ -115,7 +120,7 @@ was run locally and passes.
 Milestones are defined in §10 of the spec.
 
 - [x] **M1** — Scaffold: Next + Payload + Postgres, `/admin`, auth, healthcheck
-- [ ] **M2** — Data model: all collections, globals, media sizes, seed script
+- [x] **M2** — Data model: all collections, globals, media sizes, seed script
 - [ ] **M3** — Block system + `<BlockRenderer />`, drafts/versions, live preview
 - [ ] **M4** — Public pages, SEO, sitemap, JSON-LD, contact form
 - [ ] **M5** — Dark mode, search/filter, lightbox, a11y, Lighthouse
