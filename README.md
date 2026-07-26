@@ -7,11 +7,15 @@ inside this same Next.js app at `/admin`.
 The build is specified in [`CLAUDE_Project.MD`](./CLAUDE_Project.MD); section
 references below (§) point there.
 
-**Current state: M3 (block system).** Posts/Projects/Research bodies are built
-from reorderable content blocks (rich text, image, gallery, code, quote, video,
-callout, divider, columns), rendered by `<BlockRenderer />`. Native
-drafts/versions and per-collection live preview are on. The public pages that
-render all this arrive in M4.
+**Current state: M4 (public pages).** All six public areas render CMS-driven
+content: home (from the Profile global), Work/Research (+detail with the block
+renderer), Credentials, Blog (index + post), and a working Contact form. SEO
+(per-page metadata, Open Graph/Twitter, JSON-LD, sitemap), ISR with on-demand
+revalidation, and admin live preview are wired. Design follows the brief's
+tokens (Inter + JetBrains Mono, indigo accent, light/dark).
+
+Dark-mode **toggle**, blog full-text search, the gallery lightbox, and the
+loading/error-state polish are M5.
 
 ## Stack
 
@@ -124,6 +128,6 @@ Milestones are defined in §10 of the spec.
 - [x] **M1** — Scaffold: Next + Payload + Postgres, `/admin`, auth, healthcheck
 - [x] **M2** — Data model: all collections, globals, media sizes, seed script
 - [x] **M3** — Block system + `<BlockRenderer />`, drafts/versions, live preview
-- [ ] **M4** — Public pages, SEO, sitemap, JSON-LD, contact form
+- [x] **M4** — Public pages, SEO, sitemap, JSON-LD, contact form
 - [ ] **M5** — Dark mode, search/filter, lightbox, a11y, Lighthouse
 - [ ] **M6** — Docker deploy, CI/CD, migrations, prod media, reverse proxy docs

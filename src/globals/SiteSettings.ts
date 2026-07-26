@@ -2,6 +2,7 @@ import type { GlobalConfig } from 'payload'
 
 import { anyone, authenticated } from '@/access'
 import { linksField } from '@/fields/links'
+import { revalidateGlobalAfterChange } from '@/hooks/revalidate'
 
 /** Site-wide chrome and SEO defaults (§5). */
 export const SiteSettings: GlobalConfig = {
@@ -9,6 +10,9 @@ export const SiteSettings: GlobalConfig = {
   access: {
     read: anyone,
     update: authenticated,
+  },
+  hooks: {
+    afterChange: [revalidateGlobalAfterChange],
   },
   fields: [
     {

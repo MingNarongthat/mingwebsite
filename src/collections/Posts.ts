@@ -4,6 +4,7 @@ import { authenticated, authenticatedOrPublished } from '@/access'
 import { contentField } from '@/fields/content'
 import { archivedField, publishedAtField } from '@/fields/publishing'
 import { slugField } from '@/fields/slug'
+import { revalidateAfterChange, revalidateAfterDelete } from '@/hooks/revalidate'
 import { livePreviewURL } from '@/lib/livePreview'
 import { computeReadingTime } from '@/lib/readingTime'
 
@@ -33,6 +34,8 @@ export const Posts: CollectionConfig = {
         return data
       },
     ],
+    afterChange: [revalidateAfterChange],
+    afterDelete: [revalidateAfterDelete],
   },
   fields: [
     { name: 'title', type: 'text', required: true },

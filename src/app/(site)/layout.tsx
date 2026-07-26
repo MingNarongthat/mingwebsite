@@ -1,24 +1,35 @@
 import React from 'react'
+
+import { Footer } from '@/components/Footer'
+import { Header } from '@/components/Header'
+import { sans, mono } from '@/lib/fonts'
+import { SERVER_URL } from '@/lib/seo'
 import '@/styles/globals.css'
 
 export const metadata = {
-  title: 'Ming Narongthat',
+  metadataBase: new URL(SERVER_URL),
+  title: {
+    default: 'Ming Narongthat',
+    template: '%s · Ming Narongthat',
+  },
   description: 'Personal portfolio, research and blog.',
 }
 
-export default async function SiteLayout(props: { children: React.ReactNode }) {
-  const { children } = props
-
+export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body className="min-h-dvh antialiased">
+    <html lang="en" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
+      <body className="flex min-h-dvh flex-col">
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-(--color-accent) focus:px-3 focus:py-2 focus:text-white"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[60] focus:rounded focus:bg-accent focus:px-3 focus:py-2 focus:text-white"
         >
           Skip to content
         </a>
-        <main id="main">{children}</main>
+        <Header />
+        <main id="main" className="flex-1">
+          {children}
+        </main>
+        <Footer />
       </body>
     </html>
   )

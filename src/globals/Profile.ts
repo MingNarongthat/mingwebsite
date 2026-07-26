@@ -2,6 +2,7 @@ import type { GlobalConfig } from 'payload'
 
 import { anyone, authenticated } from '@/access'
 import { linksField } from '@/fields/links'
+import { revalidateGlobalAfterChange } from '@/hooks/revalidate'
 
 /** The Home/landing data source (§5). The M4 landing page reads only this. */
 export const Profile: GlobalConfig = {
@@ -9,6 +10,9 @@ export const Profile: GlobalConfig = {
   access: {
     read: anyone,
     update: authenticated,
+  },
+  hooks: {
+    afterChange: [revalidateGlobalAfterChange],
   },
   fields: [
     {

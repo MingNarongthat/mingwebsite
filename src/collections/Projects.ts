@@ -5,6 +5,7 @@ import { contentField } from '@/fields/content'
 import { linksField } from '@/fields/links'
 import { archivedField, publishedAtField } from '@/fields/publishing'
 import { slugField } from '@/fields/slug'
+import { revalidateAfterChange, revalidateAfterDelete } from '@/hooks/revalidate'
 import { livePreviewURL } from '@/lib/livePreview'
 
 export const Projects: CollectionConfig = {
@@ -23,6 +24,10 @@ export const Projects: CollectionConfig = {
     create: authenticated,
     update: authenticated,
     delete: authenticated,
+  },
+  hooks: {
+    afterChange: [revalidateAfterChange],
+    afterDelete: [revalidateAfterDelete],
   },
   fields: [
     { name: 'title', type: 'text', required: true },

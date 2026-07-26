@@ -1,35 +1,97 @@
 @import 'tailwindcss';
 
-/* Dark mode is driven by a `dark` class on <html>, set server-side from a cookie
-   (M5) rather than by a client script, so SSR output matches the first paint. */
+/* Dark mode: system default now, with an explicit `.dark`/`.light` class that
+   overrides it — the M5 toggle sets that class server-side from a cookie so SSR
+   matches first paint. `@custom-variant dark` lets `dark:` utilities target it. */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Placeholder tokens. Final palette/type scale come from the design brief
-   (03-uxui-design-brief.md), which is not in the repo yet. */
+/* Design tokens from 03-uxui-design-brief.md §3. The `--color-*` names feed
+   Tailwind utilities (bg-bg, text-fg, border-border, text-muted, …); a single
+   accent ramp swap rebrands the site. */
 @theme {
-  --color-bg: oklch(1 0 0);
-  --color-fg: oklch(0.21 0.01 260);
-  --color-muted: oklch(0.55 0.01 260);
-  --color-accent: oklch(0.55 0.19 260);
-  --color-border: oklch(0.92 0.01 260);
+  --color-bg: #ffffff;
+  --color-fg: #0b1220;
+  --color-surface: #f7f8fa;
+  --color-surface-2: #eef1f5;
+  --color-border: #e2e6ec;
+  --color-muted: #5b6472;
+  --color-accent: #4f46e5;
+  --color-accent-hover: #4338ca;
+  --color-accent-soft: #eef0ff;
+  --color-success: #0e9f6e;
+  --color-warn: #d97706;
+  --color-danger: #dc2626;
+
+  --font-sans: var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, 'JetBrains Mono', monospace;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+
+  --container-site: 1200px;
+  --container-article: 720px;
 }
 
+/* Token values per theme. Kept as plain custom properties (not @theme) so they
+   can flip at runtime; the @theme block above seeds the light defaults for
+   Tailwind's static utility generation. */
 :root {
   color-scheme: light;
 }
 
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) {
+    color-scheme: dark;
+    --color-bg: #0a0c10;
+    --color-fg: #e6eaf2;
+    --color-surface: #12151c;
+    --color-surface-2: #1a1f29;
+    --color-border: #232a36;
+    --color-muted: #93a0b4;
+    --color-accent: #7c83ff;
+    --color-accent-hover: #9aa0ff;
+    --color-accent-soft: #171a2e;
+  }
+}
+
+/* Explicit class overrides win over the media query (M5 manual toggle). */
 .dark {
   color-scheme: dark;
-  --color-bg: oklch(0.19 0.01 260);
-  --color-fg: oklch(0.96 0.01 260);
-  --color-muted: oklch(0.68 0.01 260);
-  --color-accent: oklch(0.72 0.16 260);
-  --color-border: oklch(0.31 0.01 260);
+  --color-bg: #0a0c10;
+  --color-fg: #e6eaf2;
+  --color-surface: #12151c;
+  --color-surface-2: #1a1f29;
+  --color-border: #232a36;
+  --color-muted: #93a0b4;
+  --color-accent: #7c83ff;
+  --color-accent-hover: #9aa0ff;
+  --color-accent-soft: #171a2e;
 }
 
 body {
   background-color: var(--color-bg);
   color: var(--color-fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* A consistent, visible focus ring on every interactive element (§8). */
+:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+/* Mono, uppercase section eyebrow that ties pages together (brief §4). */
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-muted);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -43,12 +105,13 @@ body {
   }
 }
 
-/* Prose typography for rich-text and callout blocks (§6). Hand-rolled with
-   tokens rather than a plugin so we don't add an unlisted dependency; the
-   design brief will refine the exact scale later. */
+/* Prose typography for rich-text and callout blocks (§6), article measure 68ch
+   (brief §3). Hand-rolled with tokens rather than a plugin so we don't add an
+   unlisted dependency. */
 .prose {
   line-height: 1.75;
   color: var(--color-fg);
+  max-width: 68ch;
 }
 .prose > * + * {
   margin-top: 1em;
@@ -96,25 +159,35 @@ body {
   color: var(--color-muted);
 }
 .prose code {
+  font-family: var(--font-mono);
   font-size: 0.875em;
   background-color: color-mix(in oklch, var(--color-muted) 18%, transparent);
   padding: 0.15em 0.35em;
   border-radius: 0.25rem;
 }
 
-/* Shiki emits both light and dark colors as CSS variables; this swaps them by
-   theme so a code block matches the page (§6, §7 dark mode). */
+/* Shiki emits light + dark colors as CSS variables; swap them by theme so a
+   code block matches the page (§6, §7). */
 .shiki-block pre.shiki {
   margin: 0;
   padding: 1rem;
+  font-family: var(--font-mono);
   background-color: var(--shiki-light-bg);
 }
 .shiki-block pre.shiki span {
   color: var(--shiki-light);
 }
-.dark .shiki-block pre.shiki {
+:where(.dark) .shiki-block pre.shiki {
   background-color: var(--shiki-dark-bg);
 }
-.dark .shiki-block pre.shiki span {
+:where(.dark) .shiki-block pre.shiki span {
   color: var(--shiki-dark);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) .shiki-block pre.shiki {
+    background-color: var(--shiki-dark-bg);
+  }
+  :root:not(.light) .shiki-block pre.shiki span {
+    color: var(--shiki-dark);
+  }
 }
