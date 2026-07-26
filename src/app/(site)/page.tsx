@@ -54,7 +54,7 @@ export default async function HomePage() {
               </Reveal>
             )}
             <Reveal delay={120}>
-              <h1 className="text-gradient text-[clamp(3rem,8vw,5.25rem)] leading-[1.02] font-bold tracking-tight text-balance">
+              <h1 className="text-gradient text-[clamp(3.25rem,9vw,6rem)] leading-[0.98] font-extrabold tracking-tight text-balance">
                 {profile.fullName}
               </h1>
             </Reveal>
