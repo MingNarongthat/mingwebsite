@@ -1,11 +1,9 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
-import { PostCard } from '@/components/cards/PostCard'
+import { BlogList } from '@/components/BlogList'
 import { Container } from '@/components/Container'
-import { EmptyState } from '@/components/EmptyState'
 import { PageHeader } from '@/components/PageHeader'
-import { Reveal } from '@/components/Reveal'
 import { listPosts, listTags } from '@/lib/cms'
 import { buildMetadata } from '@/lib/seo'
 
@@ -27,8 +25,6 @@ export default async function BlogPage({
   const tags = await listTags()
   const selected = tags.find((t) => t.slug === activeTag)
   const posts = await listPosts(selected ? { tagId: selected.id } : {})
-
-  const [featured, ...rest] = posts
 
   return (
     <>
@@ -57,28 +53,7 @@ export default async function BlogPage({
           </nav>
         )}
 
-        {posts.length === 0 ? (
-          <EmptyState
-            message={selected ? 'No posts with this tag yet.' : 'No posts published yet.'}
-          />
-        ) : (
-          <div className="flex flex-col gap-6">
-            {featured && (
-              <Reveal>
-                <PostCard post={featured} featured />
-              </Reveal>
-            )}
-            {rest.length > 0 && (
-              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {rest.map((post, i) => (
-                  <Reveal key={post.id} delay={i * 70} className="h-full">
-                    <PostCard post={post} />
-                  </Reveal>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
+        <BlogList posts={posts} />
       </Container>
     </>
   )

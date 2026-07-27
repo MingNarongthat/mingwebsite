@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react'
 
 import { Container } from '@/components/Container'
 import { MobileNav } from '@/components/MobileNav'
+import { ThemeToggle } from '@/components/ThemeToggle'
 
 type NavLink = { label: string; url: string }
 
@@ -43,25 +44,28 @@ export function HeaderShell({ name, links }: { name: string; links: NavLink[] })
           {name}
         </Link>
 
-        <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
-          {links.map((link) => {
-            const active = isActive(link.url)
-            return (
-              <Link
-                key={link.url}
-                href={link.url}
-                aria-current={active ? 'page' : undefined}
-                className={`link-underline rounded-md px-3 py-2 text-sm font-medium transition-colors ${
-                  active ? 'text-fg' : 'text-muted hover:text-fg'
-                }`}
-              >
-                {link.label}
-              </Link>
-            )
-          })}
-        </nav>
+        <div className="flex items-center gap-1">
+          <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
+            {links.map((link) => {
+              const active = isActive(link.url)
+              return (
+                <Link
+                  key={link.url}
+                  href={link.url}
+                  aria-current={active ? 'page' : undefined}
+                  className={`link-underline rounded-md px-3 py-2 text-sm font-medium transition-colors ${
+                    active ? 'text-fg' : 'text-muted hover:text-fg'
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              )
+            })}
+          </nav>
 
-        <MobileNav links={links} />
+          <ThemeToggle />
+          <MobileNav links={links} />
+        </div>
       </Container>
     </header>
   )

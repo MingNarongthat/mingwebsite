@@ -1,13 +1,27 @@
 'use client'
 
 import Link from 'next/link'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 type NavLink = { label: string; url: string }
 
 /** Hamburger that opens a full-screen nav sheet on small screens (brief §4). */
 export function MobileNav({ links }: { links: NavLink[] }) {
   const [open, setOpen] = useState(false)
+
+  // Close on Escape and lock body scroll while the sheet is open (a11y §8).
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('keydown', onKey)
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.body.style.overflow = ''
+    }
+  }, [open])
 
   return (
     <div className="md:hidden">

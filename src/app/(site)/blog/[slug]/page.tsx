@@ -2,11 +2,13 @@ import type { Metadata } from 'next'
 import { draftMode } from 'next/headers'
 import { notFound } from 'next/navigation'
 
+import { BackToTop } from '@/components/BackToTop'
 import { BlockRenderer } from '@/components/BlockRenderer'
 import { MediaImage } from '@/components/blocks/MediaImage'
 import { TagChips } from '@/components/Chip'
 import { Container } from '@/components/Container'
 import { JsonLd } from '@/components/JsonLd'
+import { ReadingProgress } from '@/components/ReadingProgress'
 import { getPostBySlug, publishedSlugs } from '@/lib/cms'
 import { formatDate } from '@/lib/format'
 import { blogPostingJsonLd } from '@/lib/jsonld'
@@ -44,6 +46,8 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
 
   return (
     <article>
+      <ReadingProgress />
+      <BackToTop />
       <JsonLd data={blogPostingJsonLd(post)} />
       <Container width="article" className="py-12">
         <header className="flex flex-col gap-4">

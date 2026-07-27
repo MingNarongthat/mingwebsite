@@ -7,15 +7,14 @@ inside this same Next.js app at `/admin`.
 The build is specified in [`CLAUDE_Project.MD`](./CLAUDE_Project.MD); section
 references below (§) point there.
 
-**Current state: M4 (public pages).** All six public areas render CMS-driven
-content: home (from the Profile global), Work/Research (+detail with the block
-renderer), Credentials, Blog (index + post), and a working Contact form. SEO
-(per-page metadata, Open Graph/Twitter, JSON-LD, sitemap), ISR with on-demand
-revalidation, and admin live preview are wired. Design follows the brief's
-tokens (Inter + JetBrains Mono, indigo accent, light/dark).
+**Current state: M5 (polish).** On top of the full public site (M4), the site
+now has a cookie-persisted dark-mode toggle (system default, no flash),
+client-side blog search, a keyboard-accessible lightbox gallery, and
+loading/error/404 states. Design follows the brief's tokens (Inter + JetBrains
+Mono, indigo accent, light/dark).
 
-Dark-mode **toggle**, blog full-text search, the gallery lightbox, and the
-loading/error-state polish are M5.
+Remaining for **M6 (ship):** Docker/compose, CI/CD, migrations, prod media
+(S3), reverse-proxy docs.
 
 ## Stack
 
@@ -129,5 +128,5 @@ Milestones are defined in §10 of the spec.
 - [x] **M2** — Data model: all collections, globals, media sizes, seed script
 - [x] **M3** — Block system + `<BlockRenderer />`, drafts/versions, live preview
 - [x] **M4** — Public pages, SEO, sitemap, JSON-LD, contact form
-- [ ] **M5** — Dark mode, search/filter, lightbox, a11y, Lighthouse
+- [x] **M5** — Dark mode, search/filter, lightbox, a11y, loading/error states
 - [ ] **M6** — Docker deploy, CI/CD, migrations, prod media, reverse proxy docs

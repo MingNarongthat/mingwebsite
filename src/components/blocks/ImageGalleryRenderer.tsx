@@ -1,42 +1,18 @@
-import type { ImageGalleryBlock } from '@/payload-types'
-import { MediaImage } from './MediaImage'
+import type { ImageGalleryBlock, Media } from '@/payload-types'
+import { Gallery, type GalleryImage } from './Gallery'
 
 /**
- * Grid and masonry are pure CSS; carousel is a horizontal scroll-snap strip.
- * The click-to-open lightbox is M5 polish (spec §10.5) — this renders the
- * accessible, no-JS baseline it will enhance.
+ * Server entry for the gallery block: resolves the uploaded media to plain,
+ * serializable image data and hands it to the client <Gallery> (which owns the
+ * responsive layout and the lightbox). Unpopulated relations are skipped.
  */
 export function ImageGalleryRenderer({ block }: { block: ImageGalleryBlock }) {
-  const layout = block.layout ?? 'grid'
-  const images = block.images ?? []
+  const images: GalleryImage[] = (block.images ?? [])
+    .map((item) => item.image)
+    .filter((m): m is Media => typeof m === 'object' && m !== null && Boolean(m.url))
+    .map((m) => ({ url: m.url as string, alt: m.alt, width: m.width, height: m.height }))
 
-  const containerClass =
-    layout === 'carousel'
-      ? 'flex snap-x snap-mandatory gap-4 overflow-x-auto'
-      : layout === 'masonry'
-        ? 'columns-2 gap-4 md:columns-3 [&>*]:mb-4'
-        : 'grid grid-cols-2 gap-4 md:grid-cols-3'
+  if (images.length === 0) return null
 
-  const itemClass = layout === 'carousel' ? 'w-72 shrink-0 snap-start' : ''
-
-  return (
-    <figure>
-      <ul className={containerClass}>
-        {images.map((item) => (
-          <li key={item.id} className={itemClass}>
-            <MediaImage
-              media={item.image}
-              sizes="(min-width: 768px) 33vw, 50vw"
-              className="h-auto w-full rounded-lg"
-            />
-          </li>
-        ))}
-      </ul>
-      {block.caption && (
-        <figcaption className="mt-2 text-center text-sm text-(--color-muted)">
-          {block.caption}
-        </figcaption>
-      )}
-    </figure>
-  )
+  return <Gallery images={images} layout={block.layout ?? 'grid'} caption={block.caption} />
 }

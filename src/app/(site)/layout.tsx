@@ -19,6 +19,14 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
+        {/* Apply the saved theme before first paint, so there's no flash and the
+           page stays statically generated (reading the cookie server-side would
+           force every route to render dynamically). No cookie = follow the OS. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var m=document.cookie.match(/(?:^|; )theme=(dark|light)/);if(m){document.documentElement.classList.add(m[1]);}}catch(e){}})();`,
+          }}
+        />
         {/* Without JS the scroll-reveal never fires — force its content visible. */}
         <noscript>
           <style>{`.reveal{opacity:1 !important;transform:none !important}`}</style>
