@@ -1,5 +1,6 @@
 import Image from 'next/image'
 
+import { toImageSrc } from '@/lib/image'
 import type { Media } from '@/payload-types'
 
 /**
@@ -26,7 +27,7 @@ export function MediaImage({
 
   return (
     <Image
-      src={media.url}
+      src={toImageSrc(media.url)}
       alt={media.alt}
       width={width}
       height={height}

@@ -3,6 +3,8 @@
 import Image from 'next/image'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
+import { toImageSrc } from '@/lib/image'
+
 export type GalleryImage = {
   url: string
   alt: string
@@ -92,7 +94,7 @@ export function Gallery({
               aria-label={`Open image ${i + 1} of ${images.length}${img.alt ? `: ${img.alt}` : ''}`}
             >
               <Image
-                src={img.url}
+                src={toImageSrc(img.url)}
                 alt={img.alt}
                 width={img.width ?? 800}
                 height={img.height ?? 600}
@@ -135,7 +137,7 @@ export function Gallery({
 
           <div className="relative flex min-h-0 flex-1 items-center justify-center">
             <Image
-              src={images[open].url}
+              src={toImageSrc(images[open].url)}
               alt={images[open].alt}
               width={images[open].width ?? 1600}
               height={images[open].height ?? 1200}
