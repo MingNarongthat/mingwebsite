@@ -103,11 +103,78 @@ See [`.env.example`](./.env.example). `.env` is gitignored; never commit secrets
 
 | Variable                     | Purpose                                  |
 | ---------------------------- | ---------------------------------------- |
+| `POSTGRES_DB/USER/PASSWORD`  | Postgres container credentials (compose) |
 | `DATABASE_URI`               | Postgres connection string               |
 | `PAYLOAD_SECRET`             | Signs auth tokens — 32+ chars, keep safe |
 | `NEXT_PUBLIC_SERVER_URL`     | Canonical site URL (SEO, admin, CORS)    |
 | `REVALIDATION_SECRET`        | Guards the ISR webhook (M4)              |
 | `SMTP_*`, `CONTACT_TO_EMAIL` | Optional contact-form email relay        |
+
+## Deployment (self-host with Docker)
+
+The stack is one app image (Next.js + Payload) plus Postgres, via
+`docker-compose.yml`. On `docker compose up` the order is: **db** starts →
+**migrate** runs the committed migrations to create/update the schema → **web**
+starts once migrate succeeds. Migrations are required in production (Payload only
+auto-creates tables in dev).
+
+**On the server (needs Docker + Docker Compose, and a domain for TLS):**
+
+```bash
+git clone <your-repo> && cd mingwebsite
+cp .env.example .env          # then edit .env — see below
+
+# Set strong, unique values in .env:
+#   POSTGRES_USER      a non-default user name
+#   POSTGRES_PASSWORD  openssl rand -hex 24
+#   PAYLOAD_SECRET     openssl rand -hex 32
+#   REVALIDATION_SECRET openssl rand -hex 16
+#   NEXT_PUBLIC_SERVER_URL=https://yourdomain.com
+# DATABASE_URI is overridden by compose to reach `db`, so its value doesn't
+# matter under compose — but keep the credentials in it consistent anyway.
+
+docker compose up --build -d   # builds, migrates, starts
+docker compose logs -f web     # watch it come up; healthcheck hits /api/health
+```
+
+Then open `https://yourdomain.com/admin` and create the first admin user.
+
+**HTTPS / reverse proxy.** `web` listens on `:3000` (plain HTTP). Put a proxy in
+front for TLS. Caddy is the simplest (auto-HTTPS); a `Caddyfile`:
+
+```
+yourdomain.com {
+    reverse_proxy localhost:3000
+}
+```
+
+Also open ports 80/443 in the server firewall and keep 3000/5432 closed to the
+public (Postgres is already bound to `127.0.0.1`).
+
+**Updating after a code change:**
+
+```bash
+git pull
+docker compose up --build -d   # migrate re-runs and applies any new migrations
+```
+
+**Changing the data model** (adding a field/collection): edit the config, then
+generate a migration and commit it — never rely on auto-push in production:
+
+```bash
+pnpm migrate:create some_change   # writes src/migrations/*, commit these files
+```
+
+**Backups:** dump the DB and copy the media volume regularly.
+
+```bash
+docker compose exec db pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB" > backup.sql
+docker run --rm -v mingwebsite_media:/m -v "$PWD":/out alpine tar czf /out/media.tgz -C /m .
+```
+
+**Still optional / not yet wired (see roadmap M6):** moving media to S3 so the
+container is stateless, and automated CI/CD (build image → push to GHCR → deploy).
+Today's flow is build-on-server via `docker compose up --build`.
 
 ## CI
 
@@ -129,4 +196,5 @@ Milestones are defined in §10 of the spec.
 - [x] **M3** — Block system + `<BlockRenderer />`, drafts/versions, live preview
 - [x] **M4** — Public pages, SEO, sitemap, JSON-LD, contact form
 - [x] **M5** — Dark mode, search/filter, lightbox, a11y, loading/error states
-- [ ] **M6** — Docker deploy, CI/CD, migrations, prod media, reverse proxy docs
+- [~] **M6** — Migrations, hardened docker-compose (auto-migrate), deploy runbook
+  ✓ · prod media on S3 and automated CI/CD deploy still to do

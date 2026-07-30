@@ -32,6 +32,8 @@ const eslintConfig = [
       'src/app/(payload)/admin/importMap.js',
       'src/payload-types.ts',
       'src/payload-generated-schema.ts',
+      // Generated migration files — not hand-authored, don't lint.
+      'src/migrations/',
     ],
   },
 ]

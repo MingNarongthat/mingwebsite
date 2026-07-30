@@ -1,4 +1,20 @@
 services:
+  # One-shot: runs DB migrations, then exits. `web` waits for it to finish, so
+  # the schema always exists before the app serves traffic. Built from the
+  # `migrator` target, which keeps the Payload CLI the standalone image lacks.
+  migrate:
+    build:
+      context: .
+      target: migrator
+    env_file:
+      - .env
+    environment:
+      DATABASE_URI: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: 'no'
+
   web:
     build: .
     restart: unless-stopped
@@ -7,15 +23,17 @@ services:
     env_file:
       - .env
     environment:
-      # Overrides the host-oriented DATABASE_URI in .env: inside the compose
-      # network Postgres answers to `db`, not `localhost`.
-      DATABASE_URI: postgres://user:pass@db:5432/personal_site
+      # Inside the compose network Postgres answers to `db`, not `localhost`.
+      # Credentials come from .env (POSTGRES_*), never hardcoded here.
+      DATABASE_URI: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
     volumes:
       # Uploads live on disk in v1; the Dockerfile's WORKDIR is /app.
       - media:/app/media
     depends_on:
       db:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     healthcheck:
       test:
         [
@@ -31,15 +49,17 @@ services:
     image: postgres:16
     restart: unless-stopped
     environment:
-      POSTGRES_DB: personal_site
-      POSTGRES_USER: user
-      POSTGRES_PASSWORD: pass
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     ports:
-      - '5432:5432'
+      # Bound to localhost only — reachable from the host (local dev / psql) but
+      # never exposed to the public internet.
+      - '127.0.0.1:5432:5432'
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U user -d personal_site']
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}']
       interval: 5s
       timeout: 5s
       retries: 10

@@ -37,6 +37,13 @@ RUN \
   else echo "Lockfile not found." && exit 1; \
   fi
 
+# Migration runner: the standalone runtime image below has no Payload CLI, so a
+# one-shot stage keeps the full toolchain (source + dev deps) to run migrations.
+# docker-compose runs this once, before `web` starts.
+FROM builder AS migrator
+ENV NODE_ENV=production
+CMD ["pnpm", "run", "migrate"]
+
 # Production image, copy all the files and run next
 FROM base AS runner
 WORKDIR /app
