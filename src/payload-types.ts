@@ -1228,6 +1228,10 @@ export interface SiteSetting {
       }[]
     | null;
   footerText?: string | null;
+  /**
+   * From Google Calendar → Settings → your calendar → "Integrate calendar" → the Embed code src. The /events page shows this calendar. Leave blank to hide the page content. Tip: add "&mode=AGENDA" for a list view.
+   */
+  eventsEmbedUrl?: string | null;
   socialLinks?:
     | {
         platform: string;
@@ -1299,6 +1303,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         id?: T;
       };
   footerText?: T;
+  eventsEmbedUrl?: T;
   socialLinks?:
     | T
     | {

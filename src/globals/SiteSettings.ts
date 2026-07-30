@@ -26,6 +26,20 @@ export const SiteSettings: GlobalConfig = {
           ],
         },
         {
+          label: 'Events',
+          fields: [
+            {
+              name: 'eventsEmbedUrl',
+              type: 'text',
+              label: 'Google Calendar embed URL',
+              admin: {
+                description:
+                  'From Google Calendar → Settings → your calendar → "Integrate calendar" → the Embed code src. The /events page shows this calendar. Leave blank to hide the page content. Tip: add "&mode=AGENDA" for a list view.',
+              },
+            },
+          ],
+        },
+        {
           label: 'Social',
           fields: [
             {

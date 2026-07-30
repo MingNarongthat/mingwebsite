@@ -14,7 +14,8 @@ export function pathsForDoc(collection: string, slug?: string | null): string[] 
     case 'profile':
       return ['/']
     case 'site-settings':
-      return ['/'] // header/footer are on every page, but '/' plus the layout suffices
+      // Header/footer are on every page; '/events' also reads the embed URL.
+      return ['/', '/events']
     default:
       return []
   }

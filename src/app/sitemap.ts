@@ -10,9 +10,15 @@ export const revalidate = 60
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const abs = (path: string) => new URL(path, SERVER_URL).toString()
 
-  const staticRoutes = ['', '/work', '/research', '/credentials', '/blog', '/contact'].map(
-    (path) => ({ url: abs(path || '/'), changeFrequency: 'weekly' as const, priority: 0.7 }),
-  )
+  const staticRoutes = [
+    '',
+    '/work',
+    '/research',
+    '/credentials',
+    '/blog',
+    '/events',
+    '/contact',
+  ].map((path) => ({ url: abs(path || '/'), changeFrequency: 'weekly' as const, priority: 0.7 }))
 
   const [projects, research, posts] = await Promise.all([
     publishedSlugs('projects'),

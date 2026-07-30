@@ -249,6 +249,7 @@ payload.logger.info('Seeding sample content…')
         { label: 'Research', url: '/research' },
         { label: 'Credentials', url: '/credentials' },
         { label: 'Blog', url: '/blog' },
+        { label: 'Events', url: '/events' },
         { label: 'Contact', url: '/contact' },
       ],
       footerText: '© Ming Narongthat. Built with Next.js and Payload.',
