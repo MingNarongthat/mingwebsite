@@ -46,7 +46,8 @@ export default async function EventsPage() {
             <iframe
               src={embedUrl}
               title="Calendar of upcoming events"
-              className="h-[600px] w-full border-0 md:h-[720px]"
+              // Tall enough for a full 6-row month grid (600px clipped it).
+              className="h-[760px] w-full border-0 sm:h-[860px] lg:h-[940px]"
               loading="lazy"
             />
           </Reveal>
