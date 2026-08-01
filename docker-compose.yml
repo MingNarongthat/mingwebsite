@@ -55,15 +55,19 @@ services:
       migrate:
         condition: service_completed_successfully
     healthcheck:
+      # Node (always in the image) hitting 127.0.0.1 explicitly — `localhost`
+      # can resolve to IPv6 ::1, where the server (0.0.0.0, IPv4) isn't listening.
       test:
         [
-          'CMD-SHELL',
-          'wget --no-verbose --tries=1 --spider http://localhost:3000/api/health || exit 1',
+          'CMD',
+          'node',
+          '-e',
+          "require('http').get('http://127.0.0.1:3000/api/health',(r)=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))",
         ]
       interval: 30s
-      timeout: 5s
+      timeout: 10s
       retries: 5
-      start_period: 40s
+      start_period: 60s
 
   db:
     image: postgres:16
