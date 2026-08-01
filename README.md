@@ -118,6 +118,22 @@ The stack is one app image (Next.js + Payload) plus Postgres, via
 starts once migrate succeeds. Migrations are required in production (Payload only
 auto-creates tables in dev).
 
+**Server sizing (important).** Building the image compiles the Next.js app,
+which needs memory. On a small VPS the build gets OOM-killed — the symptom is
+`docker compose up --build` failing with **exit code 137** during `pnpm install`
+or `next build`. Give the machine **≥ 2 GB RAM**, or add swap so the build has
+headroom:
+
+```bash
+sudo fallocate -l 4G /swapfile && sudo chmod 600 /swapfile
+sudo mkswap /swapfile && sudo swapon /swapfile
+echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab   # persist across reboots
+free -h                                                      # confirm swap is on
+```
+
+Alternatively, don't build on the server at all — build the image in CI and have
+the server `docker compose pull` it (roadmap M6, not yet wired).
+
 **On the server (needs Docker + Docker Compose, and a domain for TLS):**
 
 ```bash
