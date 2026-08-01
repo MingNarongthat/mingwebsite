@@ -64,6 +64,11 @@ COPY --from=builder /app/public ./public
 RUN mkdir .next
 RUN chown nextjs:nodejs .next
 
+# Media upload dir owned by the runtime user. A freshly-created `media` volume
+# inherits this ownership, so Payload (running as nextjs) can write uploads.
+# (An already-existing root-owned volume must be chowned once — see README.)
+RUN mkdir -p /app/media && chown nextjs:nodejs /app/media
+
 # Automatically leverage output traces to reduce image size
 # https://nextjs.org/docs/advanced-features/output-file-tracing
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./

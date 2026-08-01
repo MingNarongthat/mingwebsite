@@ -193,6 +193,14 @@ docker compose exec db pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB" > backup.sql
 docker run --rm -v mingwebsite_media:/m -v "$PWD":/out alpine tar czf /out/media.tgz -C /m .
 ```
 
+**Media uploads fail with "There was a problem while uploading the file"?** The
+app runs as a non-root user; a `media` volume created before the image set its
+ownership stays root-owned, so writes are denied. Chown it once:
+
+```bash
+docker compose exec -u root web chown -R 1001:1001 /app/media
+```
+
 **Still optional / not yet wired (see roadmap M6):** moving media to S3 so the
 container is stateless, and automated CI/CD (build image → push to GHCR → deploy).
 Today's flow is build-on-server via `docker compose up --build`.
