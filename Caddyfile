@@ -1,0 +1,7 @@
+# Reverse proxy with automatic HTTPS. Caddy obtains a free Let's Encrypt
+# certificate for $SITE_DOMAIN on first start and renews it automatically —
+# nothing to schedule. Set SITE_DOMAIN in .env (e.g. mingnarongthat.dev).
+{$SITE_DOMAIN} {
+	encode gzip zstd
+	reverse_proxy web:3000
+}

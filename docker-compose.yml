@@ -15,11 +15,31 @@ services:
         condition: service_healthy
     restart: 'no'
 
+  # Reverse proxy: terminates TLS with an auto-renewing Let's Encrypt cert and
+  # forwards to `web`. Needs ports 80/443 open and DNS pointing at this server.
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    env_file:
+      - .env
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - web
+
   web:
     build: .
     restart: unless-stopped
     ports:
-      - '3000:3000'
+      # Only localhost — the public entrypoint is Caddy (80/443). Caddy reaches
+      # `web` over the compose network, so no public 3000 is needed.
+      - '127.0.0.1:3000:3000'
     env_file:
       - .env
     environment:
@@ -67,3 +87,5 @@ services:
 volumes:
   pgdata:
   media:
+  caddy_data:
+  caddy_config:

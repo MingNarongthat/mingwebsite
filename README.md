@@ -155,17 +155,22 @@ docker compose logs -f web     # watch it come up; healthcheck hits /api/health
 
 Then open `https://yourdomain.com/admin` and create the first admin user.
 
-**HTTPS / reverse proxy.** `web` listens on `:3000` (plain HTTP). Put a proxy in
-front for TLS. Caddy is the simplest (auto-HTTPS); a `Caddyfile`:
+**HTTPS is automatic.** The stack includes a **Caddy** service that terminates
+TLS with a free Let's Encrypt certificate and **auto-renews** it — no certbot,
+no cron. `web` is only bound to localhost; Caddy (ports 80/443) is the public
+entrypoint and proxies to it. To enable it:
 
-```
-yourdomain.com {
-    reverse_proxy localhost:3000
-}
-```
+1. Point DNS at the server: an **A record** for your domain → the server's public
+   IP (add `www` too if you want it).
+2. Open ports **80 and 443** in the firewall (and keep 3000/5432 closed — both
+   are already bound to `127.0.0.1`).
+3. In `.env` set `SITE_DOMAIN=yourdomain.com` and
+   `NEXT_PUBLIC_SERVER_URL=https://yourdomain.com`.
+4. `docker compose up -d` — Caddy fetches the cert within a few seconds.
 
-Also open ports 80/443 in the server firewall and keep 3000/5432 closed to the
-public (Postgres is already bound to `127.0.0.1`).
+The cert lives in the `caddy_data` volume and renews on its own. The Caddyfile
+([`./Caddyfile`](./Caddyfile)) is a 3-liner; add security headers or `www`
+redirects there if you like.
 
 **Updating after a code change:**
 
