@@ -57,6 +57,11 @@ jobs:
       - name: Install Playwright browsers
         run: pnpm exec playwright install --with-deps chromium
 
+      # e2e asserts on real content (home name, a blog post body, sitemap).
+      # Seed the CI database first (getPayload pushes the schema, then inserts).
+      - name: Seed sample content
+        run: pnpm seed
+
       - run: pnpm test:e2e
 
       - run: pnpm build

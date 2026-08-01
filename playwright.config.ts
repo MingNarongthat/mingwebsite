@@ -35,7 +35,12 @@ export default defineConfig({
   ],
   webServer: {
     command: 'pnpm dev',
-    reuseExistingServer: true,
+    reuseExistingServer: !process.env.CI,
     url: 'http://localhost:3000',
+    timeout: 120_000,
+    // The test process runs with `--import=tsx/esm` (needed to load the Payload
+    // config in helpers). That must NOT reach the dev-server subprocess — tsx's
+    // loader breaks pnpm's own startup. Override NODE_OPTIONS just for it.
+    env: { NODE_OPTIONS: '--no-deprecation' },
   },
 })
